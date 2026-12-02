@@ -10,9 +10,12 @@ interface GrowHairVariant {
   size: string;
   rawSize: '30g' | '70g';
   price: string;
+  originalPrice?: string;
   name: string;
   id: string;
   image: string;
+  images: string[];
+  inStock: boolean;
   url: string;
 }
 
@@ -34,8 +37,6 @@ export default function ProductDetailClient({
   variant70,
 }: ProductDetailClientProps) {
   const { addItem } = useCart();
-  const galleryImages = product.images && product.images.length > 0 ? product.images : [product.image];
-  const [mainImage, setMainImage] = useState(galleryImages[0] || product.image);
   const [qty, setQty] = useState(1);
   const [growSize, setGrowSize] = useState<'30g' | '70g'>(initialGrowHairSize);
   const [addedFeedback, setAddedFeedback] = useState(false);
@@ -43,18 +44,28 @@ export default function ProductDetailClient({
   const activeVariant = isGrowHair ? (growSize === '70g' ? variant70 : variant30) : null;
   const displayTitle = activeVariant ? activeVariant.name : product.name;
   const displayPrice = activeVariant ? activeVariant.price : product.price;
+  const displayOriginalPrice = activeVariant ? activeVariant.originalPrice : product.originalPrice;
   const displayId = activeVariant ? activeVariant.id : product.id;
   const displayImage = activeVariant ? activeVariant.image : product.image;
+  const galleryImages = activeVariant
+    ? activeVariant.images
+    : product.images && product.images.length > 0
+      ? product.images
+      : [product.image];
+  const [mainImage, setMainImage] = useState(galleryImages[0] || displayImage);
 
   const isWithoutSugar = product.id.includes('without-sugar');
-  const isProductOnSale = Boolean(product.onSale || product.badge === 'Sale!');
-  const isSoldOut = product.inStock === false || product.badge === 'Sold Out';
+  const isProductOnSale = activeVariant
+    ? Boolean(activeVariant.originalPrice && activeVariant.originalPrice !== activeVariant.price)
+    : Boolean(product.onSale || product.badge === 'Sale!');
+  const isSoldOut = activeVariant ? !activeVariant.inStock : product.inStock === false || product.badge === 'Sold Out';
   const categoryLabel = product.catalogCategory === 'beauty' ? 'Beauty Products' : 'Wellness Products';
   const categoryHref = product.catalogCategory === 'beauty' ? '/beauty' : '/wellness';
 
   const handleGrowHairSwitch = (target: '30g' | '70g') => {
     setGrowSize(target);
     const selected = target === '70g' ? variant70 : variant30;
+    setMainImage(selected.images[0] || selected.image);
     if (typeof window !== 'undefined' && window.history?.replaceState && selected.url) {
       window.history.replaceState({ size: target }, '', selected.url);
     }
@@ -142,9 +153,9 @@ export default function ProductDetailClient({
                       className={`relative shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 bg-white transition-all cursor-pointer focus:outline-none ${
                         mainImage === imgSrc ? 'border-[#1c643b] ring-2 ring-[#1c643b]/30' : 'border-[#e8dfcf] hover:border-[#1c643b]'
                       }`}
-                      aria-label={`View photo ${idx + 1} of ${product.name}`}
+                      aria-label={`View photo ${idx + 1} of ${displayTitle}`}
                     >
-                      <img src={imgSrc} alt={`${product.name} photo ${idx + 1}`} className="w-full h-full object-cover object-center" loading="lazy" />
+                      <img src={imgSrc} alt={`${displayTitle} photo ${idx + 1}`} className="w-full h-full object-cover object-center" loading="lazy" />
                     </button>
                   ))}
                 </div>
@@ -229,9 +240,9 @@ export default function ProductDetailClient({
                     ( MRP Inclusive of Taxes )
                   </span>
                   <div className="flex items-center gap-3">
-                    {product.originalPrice && isProductOnSale ? (
+                    {displayOriginalPrice && isProductOnSale ? (
                       <>
-                        <span className="text-base text-gray-400 line-through font-normal">{product.originalPrice}</span>
+                        <span className="text-base text-gray-400 line-through font-normal">{displayOriginalPrice}</span>
                         <span className="text-2xl sm:text-3xl font-bold text-[#082213] underline underline-offset-4">
                           {displayPrice}
                         </span>

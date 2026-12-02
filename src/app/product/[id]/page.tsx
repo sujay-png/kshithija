@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getProductById, getProducts } from '@lib/products';
+import { getProductById, getProducts, GROW_HAIR_SLUGS } from '@lib/products';
 import { getProductSeo } from '@data/seo';
 import { buildMetadata } from '@lib/seo';
 import ProductDetailClient from '@components/Products/ProductDetailClient';
@@ -43,51 +43,43 @@ export default async function ProductDetailPage({
     .filter((p) => p.id !== product.id && (p.catalogCategory === product.catalogCategory || p.featured))
     .slice(0, 4);
 
-  const isGrowHair =
-    product.id.includes('grow-hair') ||
-    product.id.includes('anti-dandruff') ||
-    product.name.toLowerCase().includes('grow hair');
+  const isGrowHair = product.id === GROW_HAIR_SLUGS['30g'] || product.id === GROW_HAIR_SLUGS['70g'];
+  const currentGrowHairSize: '30g' | '70g' = product.id === GROW_HAIR_SLUGS['30g'] ? '30g' : '70g';
 
-  const currentGrowHairSize: '30g' | '70g' =
-    product.id.includes('30-g') || product.name.includes('30 g') || product.size === '30 g' ? '30g' : '70g';
+  const prod30 = allProducts.find((p) => p.id === GROW_HAIR_SLUGS['30g']);
+  const prod70 = allProducts.find((p) => p.id === GROW_HAIR_SLUGS['70g']);
 
-  const prod30 = allProducts.find(
-    (p) => p.id === 'grow-hair-30-g' || p.aliasIds?.includes('grow-hair-30-g') || p.name.includes('30 g')
-  );
-  const prod70 = allProducts.find(
-    (p) =>
-      p.id === 'best-anti-dandruff-hair-cream' ||
-      p.aliasIds?.includes('best-anti-dandruff-hair-cream') ||
-      p.id.includes('anti-dandruff') ||
-      p.name.includes('70 g')
-  );
+  const toVariant = (
+    rawSize: '30g' | '70g',
+    p: typeof product | undefined,
+    fallback: { price: string; name: string; id: string }
+  ) => ({
+    size: rawSize === '30g' ? '30 g' : '70 g',
+    rawSize,
+    price: p?.price || fallback.price,
+    originalPrice: p?.onSale ? p.originalPrice : undefined,
+    name: p?.name || fallback.name,
+    id: p?.id || fallback.id,
+    image: p?.image || product.image,
+    images: p?.images && p.images.length > 0 ? p.images : [p?.image || product.image],
+    inStock: p ? p.inStock !== false : true,
+    url: `/product/${p?.id || fallback.id}`,
+  });
 
-  const variant30 = {
-    size: '30 g',
-    rawSize: '30g' as const,
-    price: prod30 ? prod30.price : '₹369.00',
-    name: prod30 ? prod30.name : 'Grow Hair-100% Natural Anti-Dandruff Hair Cream (30 g)',
-    id: prod30 ? prod30.id : 'grow-hair-30-g',
-    image: prod30?.image || product.image,
-    url: '/product/grow-hair-30-g',
-  };
-
-  const variant70 = {
-    size: '70 g',
-    rawSize: '70g' as const,
-    price: prod70 ? prod70.price : '₹699.00',
-    name: prod70
-      ? prod70.name.includes('Grow Hair')
-        ? prod70.name
-        : 'Grow Hair-100% Natural Anti-Dandruff Hair Cream (70 g)'
-      : 'Grow Hair-100% Natural Anti-Dandruff Hair Cream (70 g)',
-    id: prod70 ? prod70.id : 'best-anti-dandruff-hair-cream',
-    image: prod70?.image || product.image,
-    url: '/product/best-anti-dandruff-hair-cream',
-  };
+  const variant30 = toVariant('30g', prod30, {
+    price: '₹369.00',
+    name: 'Grow Hair-100% Natural Anti-Dandruff Hair Cream (30 g)',
+    id: GROW_HAIR_SLUGS['30g'],
+  });
+  const variant70 = toVariant('70g', prod70, {
+    price: '₹699.00',
+    name: 'Grow Hair-100% Natural Anti-Dandruff Hair Cream (70 g)',
+    id: GROW_HAIR_SLUGS['70g'],
+  });
 
   return (
     <ProductDetailClient
+      key={product.id}
       product={product}
       relatedProducts={relatedProducts}
       isGrowHair={isGrowHair}

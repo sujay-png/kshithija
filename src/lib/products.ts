@@ -37,6 +37,38 @@ const LEGACY_ALIASES: Record<string, string[]> = {
   'best-anti-dandruff-hair-cream': ['herbal-scalp-vitalizer-oil', 'grow-hair-70-g'],
 };
 
+// Verified pack sizes per WooCommerce slug (source of truth — WooCommerce spec
+// fields are sometimes copy-pasted wrong, e.g. the 30 g Grow Hair page lists "70 g").
+const PACK_SIZE_BY_SLUG: Record<string, string> = {
+  'grow-hair-30-g': '30 g',
+  'best-anti-dandruff-hair-cream': '70 g',
+  'vasel': '33 g',
+  'vishaka-aloe-vera-multipurpose-skin-cream-80g': '80 g',
+  'kshithija-pure-honey': '400 g',
+  'chaithanya-2000-plus': '500 g',
+  'chaithanya-2000-plus-without-sugar': '500 g',
+};
+
+// Both Grow Hair jars are the same product in two sizes; keep their naming consistent.
+export const GROW_HAIR_SLUGS = { '30g': 'grow-hair-30-g', '70g': 'best-anti-dandruff-hair-cream' } as const;
+const GROW_HAIR_NAME_BY_SLUG: Record<string, string> = {
+  'grow-hair-30-g': 'Grow Hair-100% Natural Anti-Dandruff Hair Cream (30 g)',
+  'best-anti-dandruff-hair-cream': 'Grow Hair-100% Natural Anti-Dandruff Hair Cream (70 g)',
+};
+
+function resolvePackSize(slug: string, rawName: string, specs?: Record<string, string>): string {
+  if (PACK_SIZE_BY_SLUG[slug]) return PACK_SIZE_BY_SLUG[slug];
+  const nameMatch = rawName.match(/(\d+(?:\.\d+)?)\s?(g|gm|gms|kg|ml|l)\b/i);
+  if (nameMatch) return `${nameMatch[1]} ${nameMatch[2].toLowerCase().startsWith('g') ? 'g' : nameMatch[2].toLowerCase()}`;
+  return specs?.['Quantity'] || specs?.['Size'] || specs?.['Weight'] || 'Standard Pack';
+}
+
+/** Force the Quantity spec to match the verified pack size. */
+function withCorrectQuantity(specs: Record<string, string> | undefined, size: string) {
+  if (!specs || size === 'Standard Pack') return specs;
+  return { ...specs, Quantity: size };
+}
+
 function decodeHtmlEntities(str: string): string {
   if (!str) return '';
   return str
@@ -215,7 +247,7 @@ export function parseWooCommerceHtml(html: string, rawDesc?: string) {
  */
 export function transformWooProduct(woo: any, liveHtml?: string): Product {
   const slug = woo.slug || `product-${woo.id}`;
-  const rawName = decodeHtmlEntities(woo.name || '');
+  const rawName = GROW_HAIR_NAME_BY_SLUG[slug] || decodeHtmlEntities(woo.name || '');
   const onSale = Boolean(woo.on_sale);
 
   // Price formatting from WooCommerce minor units (e.g. 36900 -> ₹369.00)
@@ -258,7 +290,7 @@ export function transformWooProduct(woo: any, liveHtml?: string): Product {
 
   // Subtitle based on WooCommerce product data
   let subtitle = '100% Botanical Formulation';
-  if (slug.includes('grow-hair')) subtitle = '100% Natural Dandruff & Flake Defense';
+  if (slug.includes('grow-hair') || slug === GROW_HAIR_SLUGS['70g']) subtitle = '100% Natural Dandruff & Flake Defense';
   else if (slug.includes('chaithanya') && slug.includes('without-sugar')) subtitle = 'Sugar-Free Daily Energy & Immunity';
   else if (slug.includes('chaithanya')) subtitle = 'Holistic Body Rejuvenation';
   else if (slug.includes('honey')) subtitle = 'Wild Forest Unheated Raw Harvest';
@@ -279,14 +311,8 @@ export function transformWooProduct(woo: any, liveHtml?: string): Product {
   // Parse live WooCommerce HTML details
   const parsed = liveHtml ? parseWooCommerceHtml(liveHtml, rawDescHtml) : {};
 
-  // Pack size from WooCommerce specifications or detection
-  let size = 'Standard Pack';
-  if (slug === 'vasel') size = '33 gm';
-  else if (slug.includes('30-g') || rawName.includes('30 g') || rawName.includes('30g')) size = '30 g';
-  else if (slug.includes('best-anti-dandruff') || rawName.includes('70 g') || rawName.includes('70g')) size = '70 g';
-  else if (slug.includes('80g') || rawName.includes('80g')) size = '80 g';
-  else if (slug.includes('honey') || slug.includes('chaithanya') || rawDescHtml.includes('500.g')) size = '500 g';
-  else if (parsed.specifications?.['Quantity']) size = parsed.specifications['Quantity'];
+  // Pack size (verified map first, then name, then WooCommerce spec)
+  const size = resolvePackSize(slug, rawName, parsed.specifications);
 
   // Key natural ingredients extracted dynamically
   let keyIngredients: string[] = [];
@@ -338,7 +364,7 @@ export function transformWooProduct(woo: any, liveHtml?: string): Product {
     actionText: !inStock ? 'Read more' : 'Add to cart',
     tags: [catalogCategory === 'wellness' ? 'Ayurvedic' : 'Botanical', '100% Natural', 'Lab Tested'],
     keyIngredients,
-    specifications: parsed.specifications,
+    specifications: withCorrectQuantity(parsed.specifications, size),
     detailedIngredients: parsed.detailedIngredients,
     additionalFeatures: parsed.additionalFeatures,
     routineNotice: parsed.routineNotice,
@@ -355,7 +381,7 @@ export function transformWooProduct(woo: any, liveHtml?: string): Product {
  */
 export function transformWooV3Product(woo: any, liveHtml?: string): Product {
   const slug = woo.slug || `product-${woo.id}`;
-  const rawName = decodeHtmlEntities(woo.name || '');
+  const rawName = GROW_HAIR_NAME_BY_SLUG[slug] || decodeHtmlEntities(woo.name || '');
   const onSale = Boolean(woo.on_sale);
 
   // In REST API v3, prices are formatted strings (e.g. "369.00" or "349")
@@ -390,7 +416,7 @@ export function transformWooV3Product(woo: any, liveHtml?: string): Product {
 
   // Subtitle
   let subtitle = '100% Botanical Formulation';
-  if (slug.includes('grow-hair')) subtitle = '100% Natural Dandruff & Flake Defense';
+  if (slug.includes('grow-hair') || slug === GROW_HAIR_SLUGS['70g']) subtitle = '100% Natural Dandruff & Flake Defense';
   else if (slug.includes('chaithanya') && slug.includes('without-sugar')) subtitle = 'Sugar-Free Daily Energy & Immunity';
   else if (slug.includes('chaithanya')) subtitle = 'Holistic Body Rejuvenation';
   else if (slug.includes('honey')) subtitle = 'Wild Forest Unheated Raw Harvest';
@@ -421,16 +447,8 @@ export function transformWooV3Product(woo: any, liveHtml?: string): Product {
     }
   }
 
-  // Pack size
-  let size = 'Standard Pack';
-  if (slug === 'vasel') size = '33 gm';
-  else if (slug.includes('30-g') || rawName.includes('30 g') || rawName.includes('30g')) size = '30 g';
-  else if (slug.includes('best-anti-dandruff') || rawName.includes('70 g') || rawName.includes('70g')) size = '70 g';
-  else if (slug.includes('80g') || rawName.includes('80g')) size = '80 g';
-  else if (slug.includes('honey') || slug.includes('chaithanya') || rawDescHtml.includes('500.g')) size = '500 g';
-  else if (specifications['Quantity'] || specifications['Size'] || specifications['Weight'] || parsed.specifications?.['Quantity']) {
-    size = specifications['Quantity'] || specifications['Size'] || specifications['Weight'] || parsed.specifications?.['Quantity'] || 'Standard Pack';
-  }
+  // Pack size (verified map first, then name, then WooCommerce spec)
+  const size = resolvePackSize(slug, rawName, specifications);
 
   // Key natural ingredients
   let keyIngredients: string[] = [];
@@ -479,7 +497,7 @@ export function transformWooV3Product(woo: any, liveHtml?: string): Product {
     actionText: !inStock ? 'Read more' : 'Add to cart',
     tags: [catalogCategory === 'wellness' ? 'Ayurvedic' : 'Botanical', '100% Natural', 'Lab Tested'],
     keyIngredients,
-    specifications: Object.keys(specifications).length > 0 ? specifications : undefined,
+    specifications: withCorrectQuantity(Object.keys(specifications).length > 0 ? specifications : undefined, size),
     detailedIngredients: parsed.detailedIngredients,
     additionalFeatures: parsed.additionalFeatures,
     routineNotice: parsed.routineNotice,
