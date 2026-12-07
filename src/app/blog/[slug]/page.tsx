@@ -16,6 +16,7 @@ import { getProducts, type Product } from '@lib/products';
 import { getBlogSeo } from '@data/seo';
 import { buildMetadata } from '@lib/seo';
 import BlogPostClient from '@components/blog/BlogPostClient';
+import SafeImg from '@components/common/SafeImg';
 
 export async function generateStaticParams() {
   const posts = await getAllPosts();
@@ -171,8 +172,9 @@ export default async function BlogDetailPage({
                         href={`/product/${prod.id}`}
                         className="block w-20 h-20 sm:w-22 sm:h-22 rounded-xl overflow-hidden bg-[#faf7f2] border border-[#e8dfcf] shrink-0 relative group-hover:border-[#1c643b] transition-colors"
                       >
-                        <img
+                        <SafeImg
                           src={prod.image}
+                          fallbackSrc={prod.fallbackImage || '/beauty-aloe-jar.png'}
                           alt={prod.name}
                           loading="lazy"
                           className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
@@ -302,8 +304,9 @@ export default async function BlogDetailPage({
                   >
                     <div>
                       <div className="relative w-full aspect-[16/10] overflow-hidden bg-[#faf7f2]">
-                        <img
+                        <SafeImg
                           src={relImg.src}
+                          fallbackSrc="/philosophy-turmeric.jpg"
                           alt={relImg.alt}
                           className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                           loading="lazy"

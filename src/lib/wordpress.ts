@@ -1,12 +1,17 @@
 // src/lib/wordpress.ts
 // Direct WordPress REST API integration with local fallback for Kshithija Enterprises
 import localBlogs from '../data/blogs.json';
+import {
+  HAS_SEPARATE_WP_ORIGIN,
+  getLocalBlogImage,
+  resolveWpImageUrl,
+} from './media';
 
 const WP_BASE_URL = (process.env.NEXT_PUBLIC_WP_BASE_URL || 'https://kshithija.in/').replace(/\/+$/, '');
 const REST_API_URL = `${WP_BASE_URL}/wp-json/wp/v2/posts?_embed&per_page=100`;
 
 export const POSTS_PER_PAGE = 9;
-const FALLBACK_IMAGE = 'https://kshithija.in/wp-content/uploads/2026/01/natural-skin-care-products.webp';
+const FALLBACK_IMAGE = '/beauty-aloe-jar.png';
 
 // --- TYPESCRIPT INTERFACES ---
 export interface WPTerm {
@@ -125,8 +130,9 @@ export async function getCategories(): Promise<WPTerm[]> {
 
 export function getFeaturedImage(post: WPPost): { src: string; alt: string; width?: number; height?: number } {
   const media = post._embedded?.['wp:featuredmedia']?.[0];
+  const localFallback = getLocalBlogImage(post.slug || post.title?.rendered || '');
   return {
-    src: media?.source_url || FALLBACK_IMAGE,
+    src: resolveWpImageUrl(media?.source_url, localFallback) || FALLBACK_IMAGE,
     alt: media?.alt_text || stripHtml(post.title?.rendered || 'Kshithija Enterprises'),
     width: 800,
     height: 500,
@@ -180,11 +186,23 @@ export function formatDate(dateString: string): string {
 export function sanitizeBlogContent(html: string): string {
   if (!html) return '';
 
-  return html
+  let cleaned = html
     // Remove embedded <script> tags
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     // Fix unconstrained SVGs from Elementor toggle/accordion icons
     .replace(/<svg\b([^>]*)>/gi, (match, attrs) => {
       return `<svg ${attrs} width="16" height="16" style="width:16px!important;height:16px!important;max-width:16px!important;max-height:16px!important;display:inline-block!important;vertical-align:middle!important;flex-shrink:0!important;">`;
     });
+
+  if (HAS_SEPARATE_WP_ORIGIN) {
+    cleaned = cleaned.replace(/https?:\/\/(?:www\.)?kshithija\.in\/wp-content\//gi, `${WP_BASE_URL}/wp-content/`);
+  } else {
+    cleaned = cleaned
+      .replace(/\s+srcset=(?:"[^"]*kshithija\.in\/wp-content[^"]*"|'[^']*kshithija\.in\/wp-content[^']*')/gi, '')
+      .replace(/https?:\/\/(?:www\.)?kshithija\.in\/wp-content\/uploads\/[^"'\s)]+/gi, (match) =>
+        getLocalBlogImage(match)
+      );
+  }
+
+  return cleaned;
 }

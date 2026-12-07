@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import { ctaData } from '@data/cta';
+import { resolveWpImageUrl } from '@lib/media';
 
 export default function Cta() {
+  const ctaBg = resolveWpImageUrl('https://kshithija.in/wp-content/uploads/2026/08/admin-ajax-11.webp', '/banner.jpg');
   return (
     <section
       id="cta-contact"
       className="relative w-full bg-[#071d12] bg-cover bg-center bg-no-repeat py-10 sm:py-14 px-4 sm:px-8 lg:px-16 overflow-hidden my-4"
-      style={{ backgroundImage: "url('https://kshithija.in/wp-content/uploads/2026/08/admin-ajax-11.webp')" }}
+      style={{ backgroundImage: `url('${ctaBg}')` }}
     >
       <div className="absolute inset-0 bg-[#071d12]/85 sm:bg-[#071d12]/80 pointer-events-none" />
 

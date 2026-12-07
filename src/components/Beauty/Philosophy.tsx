@@ -15,9 +15,11 @@ const exclusions = [
   'No synthetic preservatives',
 ];
 
+import { resolveWpImageUrl } from '@lib/media';
+
 export default function BeautyPhilosophy({
-  bgImage = 'https://kshithija.in/wp-content/uploads/2026/07/turmeric-extract-768x403.webp',
-  cardImage = 'https://kshithija.in/wp-content/uploads/2026/07/turmeric-extract-768x403.webp',
+  bgImage = resolveWpImageUrl('https://kshithija.in/wp-content/uploads/2026/07/turmeric-extract-768x403.webp', '/philosophy-turmeric.jpg'),
+  cardImage = resolveWpImageUrl('https://kshithija.in/wp-content/uploads/2026/07/turmeric-extract-768x403.webp', '/philosophy-shirodhara.jpg'),
   turmericImage = '/philosophy-turmeric.jpg',
 }: BeautyPhilosophyProps) {
   const [expanded, setExpanded] = useState(false);

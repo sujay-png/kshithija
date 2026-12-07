@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getFeaturedProduct, getGridProducts } from '@lib/products';
 import InteractiveHoverButton from '@components/ui/InteractiveHoverButton';
+import SafeImg from '@components/common/SafeImg';
 
 export default async function Products() {
   const featuredProduct = await getFeaturedProduct();
@@ -43,8 +44,9 @@ export default async function Products() {
                 href={`/product/${featuredProduct.id}`}
                 className="block relative w-full aspect-[4/3] sm:aspect-[16/11] rounded-2xl overflow-hidden bg-[#f4f1ea] mb-3.5 cursor-pointer"
               >
-                <img
+                <SafeImg
                   src={featuredProduct.image}
+                  fallbackSrc={featuredProduct.fallbackImage || '/beauty-aloe-jar.png'}
                   alt={featuredProduct.name}
                   className="w-full h-full object-cover object-[center_60%] group-hover:scale-105 transition-transform duration-700"
                   loading="lazy"
@@ -126,8 +128,9 @@ export default async function Products() {
                     href={`/product/${item.id}`}
                     className="block relative w-full h-38 sm:h-40 rounded-2xl overflow-hidden bg-[#f4f1ea] mb-2.5 cursor-pointer"
                   >
-                    <img
+                    <SafeImg
                       src={item.image}
+                      fallbackSrc={item.fallbackImage || '/beauty-aloe-jar.png'}
                       alt={item.name}
                       className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
                       loading="lazy"

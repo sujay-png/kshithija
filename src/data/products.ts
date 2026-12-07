@@ -1,4 +1,5 @@
 // src/data/products.ts
+import { getLocalProductImage, resolveWpImageUrl } from '../lib/media';
 
 export type ProductCategory = 'all' | 'skincare' | 'haircare' | 'wellness' | 'nutrition';
 export type CatalogCategory = 'all' | 'beauty' | 'wellness';
@@ -90,22 +91,22 @@ export const productsHeroData: ProductsHeroData = {
     {
       id: 'slide-1',
       title: 'Lavender Botanical Harvest',
-      image: 'https://kshithija.in/wp-content/uploads/2026/07/products-768x513.webp',
-      fallbackImage: 'https://images.unsplash.com/photo-1528183429752-a97d0bf99b5a?auto=format&fit=crop&w=1600&q=80',
+      image: resolveWpImageUrl('https://kshithija.in/wp-content/uploads/2026/07/products-768x513.webp', '/hero-bg.jpg'),
+      fallbackImage: '/hero-bg.jpg',
       alt: 'Fresh lavender bouquet in woven wicker basket',
     },
     {
       id: 'slide-2',
       title: 'Organic Aloe Vera & Plant Extracts',
-      image: 'https://kshithija.in/wp-content/uploads/2026/06/Organic-Skincare-Product-600x327.webp',
-      fallbackImage: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=1600&q=80',
+      image: resolveWpImageUrl('https://kshithija.in/wp-content/uploads/2026/06/Organic-Skincare-Product-600x327.webp', '/beauty-hero-aloe-hd.png'),
+      fallbackImage: '/beauty-hero-aloe-hd.png',
       alt: 'Fresh sliced aloe vera leaves with botanical serum dropper bottle',
     },
     {
       id: 'slide-3',
       title: 'Pure Forest Honey & Natural Wax',
-      image: 'https://kshithija.in/wp-content/uploads/2026/07/Honey-wax-768x475.webp',
-      fallbackImage: 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=1600&q=80',
+      image: resolveWpImageUrl('https://kshithija.in/wp-content/uploads/2026/07/Honey-wax-768x475.webp', '/products/raw-honey.png'),
+      fallbackImage: '/products/raw-honey.png',
       alt: 'Natural golden honeycomb and pure raw forest honey',
     },
   ],
@@ -184,10 +185,12 @@ export const catalogProducts: Product[] = (localWcProducts as any[]).map((woo) =
   }
 
   const cleanDesc = stripHtml(woo.short_description || woo.description || '');
-  const primaryImage =
+  const localFallback = getLocalProductImage(slug);
+  const rawImg =
     woo.images && woo.images.length > 0 && woo.images[0]?.src
       ? woo.images[0].src
-      : '/products/placeholder.webp';
+      : localFallback;
+  const primaryImage = resolveWpImageUrl(rawImg, localFallback);
 
   return {
     id: slug,
@@ -203,7 +206,7 @@ export const catalogProducts: Product[] = (localWcProducts as any[]).map((woo) =
     rating: 4.8 + (woo.id % 3) * 0.1,
     reviewsCount: 80 + (woo.id % 70),
     image: primaryImage,
-    fallbackImage: primaryImage,
+    fallbackImage: localFallback,
     badge: onSale ? 'Sale!' : undefined,
     onSale,
     actionText: onSale ? 'Read more' : 'Add to cart',

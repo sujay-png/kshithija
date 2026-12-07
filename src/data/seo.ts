@@ -59,7 +59,7 @@ export const siteConfig: SiteConfig = {
   titleSuffix: 'Kshithija Enterprises',
   defaultDescription:
     '100% natural ayurvedic wellness and vitality supplements by trusted partner Kshithija enterprises offering 100% natural products for health and wellness needs.',
-  defaultImage: 'https://kshithija.in/wp-content/uploads/2025/11/kshithija-posters-31-e1787741341677.webp',
+  defaultImage: 'https://kshithija.in/beauty-hero-aloe-hd.png',
   defaultKeywords: [
     'Natural products Mangaluru',
     'Kshithija Enterprises',
@@ -78,7 +78,7 @@ export const siteConfig: SiteConfig = {
     name: 'Kshithija Enterprises',
     legalName: 'Kshithija Enterprises Mangaluru',
     url: 'https://kshithija.in',
-    logo: 'https://kshithija.in/wp-content/uploads/2025/11/kshithija-1.png',
+    logo: 'https://kshithija.in/images/logo.png',
     phone: '+91 7975310662',
     email: 'kshithijamlr@gmail.com',
     address: {

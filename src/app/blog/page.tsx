@@ -9,6 +9,7 @@ import {
   stripHtml,
 } from '@lib/wordpress';
 import { buildMetadata } from '@lib/seo';
+import SafeImg from '@components/common/SafeImg';
 
 export const metadata: Metadata = buildMetadata('/blog');
 
@@ -92,8 +93,9 @@ export default async function BlogIndexPage() {
                       href={`/blog/${heroPost.slug}`}
                       className="block relative w-full aspect-[16/10] overflow-hidden bg-[#faf7f2] cursor-pointer"
                     >
-                      <img
+                      <SafeImg
                         src={hImg.src}
+                        fallbackSrc="/beauty-aloe-jar.png"
                         alt={hImg.alt}
                         className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
                       />
@@ -169,8 +171,9 @@ export default async function BlogIndexPage() {
                             href={`/blog/${trend.slug}`}
                             className="block shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-[#faf7f2] relative cursor-pointer"
                           >
-                            <img
+                            <SafeImg
                               src={tImg.src}
+                              fallbackSrc="/philosophy-turmeric.jpg"
                               alt={tImg.alt}
                               className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                               loading="lazy"
@@ -249,8 +252,9 @@ export default async function BlogIndexPage() {
                         href={`/blog/${post.slug}`}
                         className="block relative w-full aspect-[16/10] overflow-hidden bg-[#faf7f2] cursor-pointer"
                       >
-                        <img
+                        <SafeImg
                           src={img.src}
+                          fallbackSrc="/beauty-aloe-jar.png"
                           alt={img.alt}
                           className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                           loading="lazy"

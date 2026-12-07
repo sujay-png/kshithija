@@ -7,6 +7,7 @@ import {
   type CatalogCategory,
   productsHeroData,
 } from '../data/products';
+import { getLocalProductImage, resolveWpImageUrl } from './media';
 
 export type { Product, ProductCategory, CatalogCategory };
 export { productsHeroData };
@@ -302,11 +303,14 @@ export function transformWooProduct(woo: any, liveHtml?: string): Product {
   const rawDescHtml = woo.description || woo.short_description || '';
   const cleanDesc = stripHtml(rawDescHtml);
 
-  // Extract all gallery images from WooCommerce
-  const allImages: string[] = Array.isArray(woo.images) && woo.images.length > 0
+  // Extract all gallery images from WooCommerce (with local fallback when WordPress uploads are unreachable on kshithija.in)
+  const localFallback = getLocalProductImage(slug);
+  const rawImages: string[] = Array.isArray(woo.images) && woo.images.length > 0
     ? [...new Set(woo.images.map((img: any) => img.src).filter(Boolean))] as string[]
     : [];
-  const primaryImage = allImages[0] || '/products/placeholder.webp';
+  const resolvedImages = [...new Set(rawImages.map((src) => resolveWpImageUrl(src, localFallback)))];
+  const allImages = resolvedImages.length > 0 ? resolvedImages : [localFallback];
+  const primaryImage = allImages[0] || localFallback;
 
   // Parse live WooCommerce HTML details
   const parsed = liveHtml ? parseWooCommerceHtml(liveHtml, rawDescHtml) : {};
@@ -358,7 +362,7 @@ export function transformWooProduct(woo: any, liveHtml?: string): Product {
     reviewsCount: 80 + (woo.id % 70),
     image: primaryImage,
     images: allImages,
-    fallbackImage: primaryImage,
+    fallbackImage: localFallback,
     badge: !inStock ? 'Sold Out' : (onSale ? 'Sale!' : undefined),
     onSale,
     actionText: !inStock ? 'Read more' : 'Add to cart',
@@ -428,11 +432,14 @@ export function transformWooV3Product(woo: any, liveHtml?: string): Product {
   const rawDescHtml = woo.description || woo.short_description || '';
   const cleanDesc = stripHtml(rawDescHtml);
 
-  // Image galleries
-  const allImages: string[] = Array.isArray(woo.images) && woo.images.length > 0
+  // Image galleries (with local fallback)
+  const localFallback = getLocalProductImage(slug);
+  const rawImages: string[] = Array.isArray(woo.images) && woo.images.length > 0
     ? [...new Set(woo.images.map((img: any) => img.src).filter(Boolean))] as string[]
     : [];
-  const primaryImage = allImages[0] || '/products/placeholder.webp';
+  const resolvedImages = [...new Set(rawImages.map((src) => resolveWpImageUrl(src, localFallback)))];
+  const allImages = resolvedImages.length > 0 ? resolvedImages : [localFallback];
+  const primaryImage = allImages[0] || localFallback;
 
   // Live page details (ingredients with photos, specs, why it works)
   const parsed = liveHtml ? parseWooCommerceHtml(liveHtml, rawDescHtml) : {};
@@ -491,7 +498,7 @@ export function transformWooV3Product(woo: any, liveHtml?: string): Product {
     reviewsCount: parseInt(woo.rating_count) || (80 + (woo.id % 70)),
     image: primaryImage,
     images: allImages,
-    fallbackImage: primaryImage,
+    fallbackImage: localFallback,
     badge: !inStock ? 'Sold Out' : (onSale ? 'Sale!' : undefined),
     onSale,
     actionText: !inStock ? 'Read more' : 'Add to cart',
