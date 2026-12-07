@@ -213,14 +213,11 @@ export async function registerAffiliate(payload: {
   email: string;
   username: string;
   password: string;
-}): Promise<{ success: boolean; message: string; token: string; user: AuthUser }> {
-  const url = `${WP_BASE_URL}/wp-json/headless/v1/auth/register-affiliate`;
-
-  const res = await fetch(url, {
+}): Promise<{ success: boolean; message: string; token?: string; user?: AuthUser; requiresLogin?: boolean }> {
+  const res = await fetch('/api/affiliate/register', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'X-Headless-Secret': HEADLESS_SECRET,
     },
     body: JSON.stringify(payload),
   });

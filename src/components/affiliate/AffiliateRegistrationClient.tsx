@@ -25,11 +25,6 @@ import {
   X,
 } from 'lucide-react';
 
-const WP_BASE = (process.env.NEXT_PUBLIC_WP_BASE_URL || 'https://kshithija.in').replace(/\/+$/, '');
-const HEADLESS_SECRET =
-  process.env.NEXT_PUBLIC_HEADLESS_VERIFY_SECRET ||
-  '19827fe00484d444da19911adf8110ec30dc2d4e51cfe55f47a22c02d8d18d71';
-
 const JOURNEY_STEPS = [
   {
     num: '01',
@@ -203,11 +198,10 @@ export default function AffiliateRegistrationClient() {
     try {
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
-        'X-Headless-Secret': HEADLESS_SECRET,
       };
       if (token) headers['Authorization'] = `Bearer ${token}`;
 
-      const res = await fetch(`${WP_BASE}/wp-json/headless/v1/auth/register-affiliate`, {
+      const res = await fetch('/api/affiliate/register', {
         method: 'POST',
         headers,
         body: JSON.stringify({
@@ -216,6 +210,7 @@ export default function AffiliateRegistrationClient() {
           email: email.trim(),
           username: username.trim(),
           password,
+          passwordConfirm,
         }),
       });
 
@@ -228,8 +223,9 @@ export default function AffiliateRegistrationClient() {
       if (data.user) localStorage.setItem('kshithija_auth_user', JSON.stringify(data.user));
 
       setSuccess(true);
+      const nextUrl = data.requiresLogin && !data.token && !token ? '/affiliate-login' : '/affiliate-dashboard';
       setTimeout(() => {
-        window.location.href = '/affiliate-dashboard';
+        window.location.href = nextUrl;
       }, 1200);
     } catch (err) {
       setErrorMsg((err as Error).message || 'Registration failed. Please try again.');
