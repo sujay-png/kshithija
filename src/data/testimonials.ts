@@ -31,18 +31,6 @@ export const testimonialsData = {
       avatarBg: 'bg-[#1c643b]',
       verified: true,
     },
-     {
-      id: 'Navaneetha',
-      name: 'Navaneetha',
-      role: 'shaata',
-      location: 'Mangaluru',
-      title: 'Soothing on skin without any side effects',
-      quote: 'I have been using the organic products of Kshithija Enterprises, specially their skin cream. I found it very soothing on my skin without any side effects. I have no hesitation in recommending their products as they are organic and chemical free. ALL THE BEST.',
-      rating: 5,
-      initials: 'CB',
-      avatarBg: 'bg-[#1c643b]',
-      verified: true,
-    },
     {
       id: 'linesh-ullal',
       name: 'Linesh Ullal',
