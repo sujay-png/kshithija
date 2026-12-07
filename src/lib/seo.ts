@@ -18,6 +18,14 @@ export function buildMetadata(pathname: string, customSeo?: Partial<SeoMeta> & {
     alternates: {
       canonical: pageSeo.canonical,
     },
+    icons: {
+      icon: [
+        { url: '/images/logo.png', type: 'image/png', sizes: '192x192' },
+        { url: '/favicon.ico', sizes: '192x192' },
+      ],
+      shortcut: '/favicon.ico',
+      apple: [{ url: '/images/logo.png', sizes: '192x192', type: 'image/png' }],
+    },
     robots: {
       index: !isNoIndex,
       follow: !isNoFollow,
