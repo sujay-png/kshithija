@@ -27,3 +27,6 @@ pnpm-debug.log*
 # WordPress plugin bundle
 wordpress-plugin/
 
+
+# typescript build cache
+*.tsbuildinfo
