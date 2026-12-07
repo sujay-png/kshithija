@@ -44,7 +44,7 @@ export default function BeautyPhilosophy({
             <div className="md:col-span-5 relative min-h-[260px] md:min-h-full bg-[#1b1b19] overflow-hidden group">
               <img
                 src={cardSrc}
-                alt="Ayurvedic Shirodhara Natural Therapy"
+                alt="Traditional Shirodhara Natural Therapy"
                 className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
                 onError={() => {
                   if (cardSrc !== '/philosophy-turmeric.jpg') setCardSrc('/philosophy-turmeric.jpg');
@@ -94,7 +94,7 @@ export default function BeautyPhilosophy({
                     <div className="my-3 rounded-xl overflow-hidden border border-[#e8dfcf] shadow-xs">
                       <img
                         src={turmericImage}
-                        alt="Pure Stone-Ground Turmeric & Ayurvedic Botanicals"
+                        alt="Pure Stone-Ground Turmeric & Natural Botanicals"
                         className="w-full h-36 sm:h-44 object-cover object-center"
                       />
                     </div>

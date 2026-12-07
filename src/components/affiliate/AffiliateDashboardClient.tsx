@@ -141,7 +141,7 @@ export default function AffiliateDashboardClient() {
               Affiliate Partner Sign In Required
             </h2>
             <p className="text-xs sm:text-sm text-[#5a6e61] max-w-sm mx-auto mb-6 leading-relaxed">
-              Please log in with your Kshithija partner credentials to view your live commissions, referral links, and payouts.
+              Please log in with your Kshithija partner credentials to view your live rewards, referral links, and payouts.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link
@@ -338,7 +338,7 @@ export default function AffiliateDashboardClient() {
                       <th className="py-3 px-3">Customer</th>
                       <th className="py-3 px-3">Products Purchased</th>
                       <th className="py-3 px-3">Order Total</th>
-                      <th className="py-3 px-3">Your Commission</th>
+                      <th className="py-3 px-3">Your Rewards</th>
                       <th className="py-3 px-3 text-right">Status</th>
                     </tr>
                   </thead>

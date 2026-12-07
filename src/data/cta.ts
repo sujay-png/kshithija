@@ -46,7 +46,7 @@ export const ctaData: CtaData = {
   title: 'We are here for you.',
   titleHighlight: '',
   description:
-    'Experience authentic Ayurvedic botanical care. Have questions about our products or need tailored wellness recommendations? Connect with our Mangaluru center.',
+    'Experience authentic 100% natural botanical care. Have questions about our natural products or need tailored wellness recommendations? Connect with our Mangaluru center.',
   contacts: [
     {
       id: 'email',

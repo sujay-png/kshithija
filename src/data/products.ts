@@ -192,7 +192,7 @@ export const catalogProducts: Product[] = (localWcProducts as any[]).map((woo) =
   return {
     id: slug,
     name: rawName,
-    subtitle: isWellness ? 'Ayurvedic Wellness & Vitality' : 'Natural Botanical Care',
+    subtitle: isWellness ? 'Natural Wellness & Vitality' : 'Natural Botanical Care',
     category: categoryLabel,
     categoryId,
     catalogCategory,
@@ -207,7 +207,7 @@ export const catalogProducts: Product[] = (localWcProducts as any[]).map((woo) =
     badge: onSale ? 'Sale!' : undefined,
     onSale,
     actionText: onSale ? 'Read more' : 'Add to cart',
-    tags: [catalogCategory === 'wellness' ? 'Ayurvedic' : 'Botanical', '100% Natural', 'Lab Tested'],
+    tags: [catalogCategory === 'wellness' ? 'Natural Product' : 'Botanical', '100% Natural', 'Lab Tested'],
     keyIngredients: ['Pure Herbal Extracts', 'Natural Botanical Oils'],
     inStock: woo.is_in_stock !== false,
     featured: slug === 'kshithija-pure-honey' || slug === 'grow-hair-30-g',

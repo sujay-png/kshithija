@@ -186,7 +186,7 @@ export default async function BlogDetailPage({
 
                       <div className="flex-1 min-w-0">
                         <span className="text-[10px] font-bold text-[#1c643b] uppercase tracking-wider block mb-0.5">
-                          {prod.category || 'Ayurvedic Care'}
+                          {prod.category || 'Natural Product'}
                         </span>
                         <Link href={`/product/${prod.id}`} className="block">
                           <h4 className="text-xs sm:text-sm font-serif font-bold text-[#082213] group-hover:text-[#1c643b] transition-colors leading-snug line-clamp-2">

@@ -20,17 +20,17 @@ export interface WellnessHeroProps {
 const purityStandards = ['Lab Tested', '100% Natural', 'All Skin Types'];
 
 export default function WellnessHero({
-  eyebrow = 'Kshithija Enterprises · Ayurvedic Health',
+  eyebrow = 'Kshithija Enterprises · Natural Health',
   titleLine1 = 'Lab Tested, 100%',
   titleHighlight = 'Natural',
   titleLine2 = 'Wellness Solutions',
-  description = 'Handcrafted Ayurvedic vitality supplements and pure raw Western Ghats honey formulated without refined sugars, synthetic chemicals, or preservatives. Designed to restore daily vitality, immunity, and natural holistic balance.',
+  description = 'Handcrafted natural wellness products and pure raw Western Ghats honey formulated without refined sugars, synthetic chemicals, or preservatives. Designed to restore daily vitality, immunity, and natural holistic balance.',
   shopNowText = 'Shop Now',
   shopNowHref = '#catalog',
   contactText = 'Contact Us',
   contactHref = '/career',
   imageSrc = '/products/raw-honey.png',
-  imageAlt = 'Kshithija Pure Natural Honey and Ayurvedic Vitality Formulation',
+  imageAlt = 'Kshithija Pure Natural Honey and Natural Wellness Product',
 }: WellnessHeroProps) {
   const [imgSrc, setImgSrc] = useState(imageSrc);
 

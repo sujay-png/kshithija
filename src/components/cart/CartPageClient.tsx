@@ -117,7 +117,7 @@ export default function CartPageClient() {
               Your cart is currently empty
             </h2>
             <p className="text-xs sm:text-sm text-[#607065] mb-8 leading-relaxed max-w-sm mx-auto">
-              Explore our collection of authentic, chemical-free botanical skincare and Ayurvedic wellness formulations.
+              Explore our collection of authentic, chemical-free natural beauty and wellness products.
             </p>
             <Link
               href="/products"

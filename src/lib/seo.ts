@@ -25,14 +25,14 @@ export function buildMetadata(pathname: string, customSeo?: Partial<SeoMeta> & {
     openGraph: {
       type: pageSeo.type === 'article' ? 'article' : 'website',
       url: pageSeo.canonical,
-      title: pageSeo.title,
-      description: pageSeo.description,
+      title: pageSeo.ogTitle || pageSeo.title,
+      description: pageSeo.ogDescription || pageSeo.description,
       siteName: siteConfig.siteName,
       locale: siteConfig.locale,
       images: [
         {
           url: pageSeo.image,
-          alt: pageSeo.imageAlt || pageSeo.title,
+          alt: pageSeo.imageAlt || pageSeo.ogTitle || pageSeo.title,
         },
       ],
       ...(pageSeo.type === 'article' && pageSeo.publishedTime
@@ -42,8 +42,8 @@ export function buildMetadata(pathname: string, customSeo?: Partial<SeoMeta> & {
     twitter: {
       card: 'summary_large_image',
       site: siteConfig.twitterHandle,
-      title: pageSeo.title,
-      description: pageSeo.description,
+      title: pageSeo.ogTitle || pageSeo.title,
+      description: pageSeo.ogDescription || pageSeo.description,
       images: [pageSeo.image],
     },
   };
