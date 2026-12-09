@@ -415,19 +415,19 @@ export default function ResetPasswordPage() {
         <form
           ref={fallbackLostFormRef}
           method="POST"
-          action="https://kshithija.in/wp-login.php?action=lostpassword"
+          action="https://dashboard.kshithija.in/wp-login.php?action=lostpassword"
           target="lostpassword_target_frame"
           className="hidden"
         >
           <input type="hidden" name="user_login" id="fallback_user_login" defaultValue="" />
           <input type="hidden" name="frontend_url" id="fallback_frontend_url" defaultValue="" />
-          <input type="hidden" name="redirect_to" value="https://kshithija.in/wp-login.php?checkemail=confirm" />
+          <input type="hidden" name="redirect_to" value="https://dashboard.kshithija.in/wp-login.php?checkemail=confirm" />
         </form>
 
         <form
           ref={fallbackResetFormRef}
           method="POST"
-          action="https://kshithija.in/my-account/lost-password/"
+          action="https://dashboard.kshithija.in/my-account/lost-password/"
           target="lostpassword_target_frame"
           className="hidden"
         >

@@ -36,7 +36,7 @@ export default function ContactUsClient() {
     setSubmitting(true);
     try {
       const formData = new FormData(e.currentTarget);
-      fetch('https://kshithija.in/wp-admin/admin-ajax.php', {
+      fetch('https://dashboard.kshithija.in/wp-admin/admin-ajax.php', {
         method: 'POST',
         body: formData,
         mode: 'no-cors',
@@ -170,7 +170,7 @@ export default function ContactUsClient() {
                 {!submitted ? (
                   <form
                     id="contact-form"
-                    action="https://kshithija.in/wp-admin/admin-ajax.php"
+                    action="https://dashboard.kshithija.in/wp-admin/admin-ajax.php"
                     method="POST"
                     target="wp_form_target"
                     onSubmit={handleSubmit}

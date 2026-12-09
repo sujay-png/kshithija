@@ -7,7 +7,7 @@ import {
   resolveWpImageUrl,
 } from './media';
 
-const WP_BASE_URL = (process.env.NEXT_PUBLIC_WP_BASE_URL || 'https://kshithija.in/').replace(/\/+$/, '');
+const WP_BASE_URL = (process.env.NEXT_PUBLIC_WP_BASE_URL || 'https://dashboard.kshithija.in').replace(/\/+$/, '');
 const REST_API_URL = `${WP_BASE_URL}/wp-json/wp/v2/posts?_embed&per_page=100`;
 
 export const POSTS_PER_PAGE = 9;

@@ -29,7 +29,7 @@ export default function WellnessHero({
   shopNowHref = '#catalog',
   contactText = 'Contact Us',
   contactHref = '/career',
-  imageSrc = '/products/raw-honey.png',
+  imageSrc = 'https://dashboard.kshithija.in/wp-content/uploads/2026/01/kshithija-posters-6.webp',
   imageAlt = 'Kshithija Pure Natural Honey and Natural Wellness Product',
 }: WellnessHeroProps) {
   const [imgSrc, setImgSrc] = useState(imageSrc);

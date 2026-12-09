@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const WP_BASE = (process.env.NEXT_PUBLIC_WP_BASE_URL || 'https://kshithija.in').replace(/\/+$/, '');
+const WP_BASE = (process.env.NEXT_PUBLIC_WP_BASE_URL || 'https://dashboard.kshithija.in').replace(/\/+$/, '');
 const HEADLESS_SECRET =
   process.env.HEADLESS_VERIFY_SECRET ||
   process.env.NEXT_PUBLIC_HEADLESS_VERIFY_SECRET ||

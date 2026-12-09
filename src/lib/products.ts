@@ -12,7 +12,7 @@ import { getLocalProductImage, resolveWpImageUrl } from './media';
 export type { Product, ProductCategory, CatalogCategory };
 export { productsHeroData };
 
-const WP_BASE_URL = (process.env.NEXT_PUBLIC_WP_BASE_URL || 'https://kshithija.in').replace(/\/+$/, '');
+const WP_BASE_URL = (process.env.NEXT_PUBLIC_WP_BASE_URL || 'https://dashboard.kshithija.in').replace(/\/+$/, '');
 const WC_CONSUMER_KEY = (typeof process !== 'undefined' ? process.env?.WC_CONSUMER_KEY || '' : '').trim();
 const WC_CONSUMER_SECRET = (typeof process !== 'undefined' ? process.env?.WC_CONSUMER_SECRET || '' : '').trim();
 
@@ -108,7 +108,7 @@ export function parseWooCommerceHtml(html: string, rawDesc?: string) {
   const badgeIcons = badgeMatches
     .map(m => ({
       title: decodeHtmlEntities(m[2].replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').trim()),
-      image: m[1]
+      image: resolveWpImageUrl(m[1], m[1])
     }))
     .filter(b => b.title && !b.title.includes('Kshithija') && !b.title.includes('Login'))
     .slice(0, 4);
@@ -164,7 +164,7 @@ export function parseWooCommerceHtml(html: string, rawDesc?: string) {
     
     const cardMatches = [...targetSection.matchAll(/<img[^>]+src="([^">]+)"[\s\S]*?<p[^>]*>(?:<span[^>]*>)?<strong>([\s\S]*?)<\/strong>/gi)];
     for (const m of cardMatches) {
-      const img = m[1];
+      const img = resolveWpImageUrl(m[1], m[1]);
       const name = decodeHtmlEntities(m[2].replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').trim());
       if (name && !name.toLowerCase().includes('ingredient') && !detailedIngredients.some(x => x.name === name)) {
         detailedIngredients.push({ name, image: img });

@@ -1,7 +1,7 @@
 // src/lib/media.ts
 // Resolves WordPress upload URLs safely when kshithija.in points to Vercel instead of WordPress.
 
-const RAW_WP_BASE = (process.env.NEXT_PUBLIC_WP_BASE_URL || 'https://kshithija.in').replace(/\/+$/, '');
+const RAW_WP_BASE = (process.env.NEXT_PUBLIC_WP_BASE_URL || 'https://dashboard.kshithija.in').replace(/\/+$/, '');
 
 function getHostname(url: string): string {
   try {

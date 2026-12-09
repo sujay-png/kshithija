@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useCart, parsePrice } from '@components/common/CartContext';
 
-const WP_BASE = (process.env.NEXT_PUBLIC_WP_BASE_URL || 'https://kshithija.in').replace(/\/+$/, '');
+const WP_BASE = (process.env.NEXT_PUBLIC_WP_BASE_URL || 'https://dashboard.kshithija.in').replace(/\/+$/, '');
 const HEADLESS_SECRET =
   process.env.NEXT_PUBLIC_HEADLESS_VERIFY_SECRET ||
   '19827fe00484d444da19911adf8110ec30dc2d4e51cfe55f47a22c02d8d18d71';

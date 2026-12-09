@@ -2,7 +2,7 @@
 // Production Headless Client Authentication & Account Service for Kshithija Enterprises
 
 const WP_BASE_URL = (
-  process.env.NEXT_PUBLIC_WP_BASE_URL || 'https://kshithija.in'
+  process.env.NEXT_PUBLIC_WP_BASE_URL || 'https://dashboard.kshithija.in'
 ).replace(/\/+$/, '');
 
 const HEADLESS_SECRET =
