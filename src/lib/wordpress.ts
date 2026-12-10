@@ -5,6 +5,7 @@ import {
   HAS_SEPARATE_WP_ORIGIN,
   getLocalBlogImage,
   resolveWpImageUrl,
+  rewriteInternalWpLinks,
 } from './media';
 
 const WP_BASE_URL = (process.env.NEXT_PUBLIC_WP_BASE_URL || 'https://dashboard.kshithija.in').replace(/\/+$/, '');
@@ -204,5 +205,5 @@ export function sanitizeBlogContent(html: string): string {
       );
   }
 
-  return cleaned;
+  return rewriteInternalWpLinks(cleaned);
 }

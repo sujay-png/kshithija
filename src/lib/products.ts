@@ -7,7 +7,7 @@ import {
   type CatalogCategory,
   productsHeroData,
 } from '../data/products';
-import { getLocalProductImage, resolveWpImageUrl } from './media';
+import { getLocalProductImage, resolveWpImageUrl, rewriteInternalWpLinks } from './media';
 
 export type { Product, ProductCategory, CatalogCategory };
 export { productsHeroData };
@@ -300,7 +300,7 @@ export function transformWooProduct(woo: any, liveHtml?: string): Product {
   else if (slug.includes('anti-dandruff')) subtitle = 'Therapeutic Root Nourishment';
 
   // Extract clean description text & full HTML from WooCommerce
-  const rawDescHtml = woo.description || woo.short_description || '';
+  const rawDescHtml = rewriteInternalWpLinks(woo.description || woo.short_description || '');
   const cleanDesc = stripHtml(rawDescHtml);
 
   // Extract all gallery images from WooCommerce (with local fallback when WordPress uploads are unreachable on kshithija.in)
@@ -429,7 +429,7 @@ export function transformWooV3Product(woo: any, liveHtml?: string): Product {
   else if (slug.includes('anti-dandruff')) subtitle = 'Therapeutic Root Nourishment';
 
   // Description
-  const rawDescHtml = woo.description || woo.short_description || '';
+  const rawDescHtml = rewriteInternalWpLinks(woo.description || woo.short_description || '');
   const cleanDesc = stripHtml(rawDescHtml);
 
   // Image galleries (with local fallback)

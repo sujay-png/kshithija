@@ -66,8 +66,24 @@ export default function BlogPostClient() {
       }
     };
 
+    const handleInternalLink = (e: MouseEvent) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      const target = e.target as HTMLElement | null;
+      const anchor = target?.closest('.blog-content a[href]') as HTMLAnchorElement | null;
+      if (!anchor || anchor.hasAttribute('data-buy-now')) return;
+      const href = anchor.getAttribute('href') || '';
+      if (href.startsWith('/') && !href.startsWith('//')) {
+        e.preventDefault();
+        router.push(href);
+      }
+    };
+
     document.addEventListener('click', handleBuyNow);
-    return () => document.removeEventListener('click', handleBuyNow);
+    document.addEventListener('click', handleInternalLink);
+    return () => {
+      document.removeEventListener('click', handleBuyNow);
+      document.removeEventListener('click', handleInternalLink);
+    };
   }, [addItem, router]);
 
   return null;
