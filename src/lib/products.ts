@@ -64,10 +64,41 @@ function resolvePackSize(slug: string, rawName: string, specs?: Record<string, s
   return specs?.['Quantity'] || specs?.['Size'] || specs?.['Weight'] || 'Standard Pack';
 }
 
-/** Force the Quantity spec to match the verified pack size. */
+const ALL_DAY_ALOE_HIGHLIGHTS: string[] = [
+  'Day & Night Cream: Provides lightweight hydration and helps to keep your skin soft, fresh, and protected throughout the day & also supports the skin’s natural overnight repair process, leaving your skin nourished and revitalized by morning.',
+  'Daily Moisturizer: Delivers long-lasting moisture without a greasy feel, making it ideal for everyday use in all seasons.',
+  'After-Shave Care: Helps soothe and moisturize skin after shaving, reducing dryness and leaving it feeling comfortable.',
+  'Care for Dry & Sensitive Skin: The natural botanical ingredients help calm and nourish dry, irritated, and sensitive skin while supporting the skin barrier.',
+  'Everyday Skin Protection: Helps defend the skin against daily environmental stressors like pollution while promoting a healthy, smooth, and radiant complexion.',
+];
+
+function resolveProductHighlights(slug: string, rawName: string, parsedHighlights?: string[], cleanDesc?: string): string[] {
+  if (
+    slug === 'vishaka-aloe-vera-multipurpose-skin-cream-80g' ||
+    slug === 'allday-moisturizing-cream' ||
+    rawName.toLowerCase().includes('all day smart aloe vera')
+  ) {
+    return ALL_DAY_ALOE_HIGHLIGHTS;
+  }
+  return (
+    parsedHighlights ||
+    (cleanDesc
+      ? [cleanDesc]
+      : [
+          '100% Natural Formulation handcrafted with pure coastal botanical heritage',
+          'Free from parabens, mineral oils, petroleum jelly, and synthetic preservatives',
+        ])
+  );
+}
+
+/** Force Ingredient Type to Natural and Quantity spec to match the verified pack size. */
 function withCorrectQuantity(specs: Record<string, string> | undefined, size: string) {
-  if (!specs || size === 'Standard Pack') return specs;
-  return { ...specs, Quantity: size };
+  if (!specs) return { 'Ingredient Type': 'Natural' };
+  return {
+    ...specs,
+    'Ingredient Type': 'Natural',
+    ...(size !== 'Standard Pack' ? { Quantity: size } : {}),
+  };
 }
 
 function decodeHtmlEntities(str: string): string {
@@ -128,7 +159,7 @@ export function parseWooCommerceHtml(html: string, rawDesc?: string) {
   if (typeM) specifications['Type'] = decodeHtmlEntities(typeM[1].trim());
 
   const ingTypeM = html.match(/<strong>Ingredient Type<\/strong><\/div><div[^>]*>([^<]+)<\/div>/i);
-  if (ingTypeM) specifications['Ingredient Type'] = decodeHtmlEntities(ingTypeM[1].trim());
+  if (ingTypeM) specifications['Ingredient Type'] = 'Natural';
 
   const shelfM = html.match(/<strong>Maximum Shelf Life<\/strong><\/div><div[^>]*>([^<]+)<\/div>/i);
   if (shelfM) specifications['Maximum Shelf Life'] = decodeHtmlEntities(shelfM[1].trim());
@@ -332,11 +363,8 @@ export function transformWooProduct(woo: any, liveHtml?: string): Product {
     keyIngredients = ['Pure Herbal Extracts', 'Natural Botanical Oils'];
   }
 
-  // Highlights extracted dynamically from WooCommerce
-  const highlights = parsed.highlights || (cleanDesc ? [cleanDesc] : [
-    '100% Natural Formulation handcrafted with pure coastal botanical heritage',
-    'Free from parabens, mineral oils, petroleum jelly, and synthetic preservatives',
-  ]);
+  // Highlights extracted dynamically from WooCommerce (with custom override for All Day Smart Aloe Vera)
+  const highlights = resolveProductHighlights(slug, rawName, parsed.highlights, cleanDesc);
 
   // Why it works extracted dynamically from WooCommerce
   const whyItWorks = parsed.whyItWorks || cleanDesc;
@@ -471,10 +499,7 @@ export function transformWooV3Product(woo: any, liveHtml?: string): Product {
     keyIngredients = ['Pure Herbal Extracts', 'Natural Botanical Oils'];
   }
 
-  const highlights = parsed.highlights || (cleanDesc ? [cleanDesc] : [
-    '100% Natural Formulation handcrafted with pure coastal botanical heritage',
-    'Free from parabens, mineral oils, petroleum jelly, and synthetic preservatives',
-  ]);
+  const highlights = resolveProductHighlights(slug, rawName, parsed.highlights, cleanDesc);
 
   const whyItWorks = parsed.whyItWorks || cleanDesc;
   const aliases = LEGACY_ALIASES[slug] || [];

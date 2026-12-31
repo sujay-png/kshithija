@@ -54,7 +54,7 @@ export default function ProductDetailClient({
       : [product.image];
   const [mainImage, setMainImage] = useState(galleryImages[0] || displayImage);
 
-  const isWithoutSugar = product.id.includes('without-sugar');
+  const isWellnessProduct = product.catalogCategory === 'wellness';
   const isProductOnSale = activeVariant
     ? Boolean(activeVariant.originalPrice && activeVariant.originalPrice !== activeVariant.price)
     : Boolean(product.onSale || product.badge === 'Sale!');
@@ -164,15 +164,27 @@ export default function ProductDetailClient({
 
             {product.badgeIcons && product.badgeIcons.length > 0 ? (
               <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-                {product.badgeIcons.map((b, idx) => (
-                  <div key={idx} className="bg-white border border-[#e8dfcf] p-3 rounded-2xl shadow-2xs flex flex-col items-center justify-center">
-                    <div className="w-10 h-10 mb-1.5 flex items-center justify-center">
-                      <img src={b.image} alt={b.title} className="max-w-full max-h-full object-contain" loading="lazy" />
+                {product.badgeIcons.map((b, idx) => {
+                  const isNoSugarBadge = isWellnessProduct && /no\s*(added\s*)?sugar/i.test(b.title);
+                  const badgeTitle = isNoSugarBadge ? 'Rich in Protein' : b.title;
+                  return (
+                    <div key={idx} className="bg-white border border-[#e8dfcf] p-3 rounded-2xl shadow-2xs flex flex-col items-center justify-center">
+                      <div className="w-10 h-10 mb-1.5 flex items-center justify-center">
+                        {isNoSugarBadge ? (
+                          <svg className="w-9 h-9 text-[#166534]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                            <circle cx="12" cy="12" r="9.5" />
+                            <path d="M12 6.5c-2.5 2.5-3.5 5-2.5 7.5a3 3 0 0 0 5 0c1-2.5 0-5-2.5-7.5z" />
+                            <path d="M12 9.5v5.5" />
+                          </svg>
+                        ) : (
+                          <img src={b.image} alt={badgeTitle} className="max-w-full max-h-full object-contain" loading="lazy" />
+                        )}
+                      </div>
+                      <span className="text-xs font-bold text-[#082213] block leading-tight">{badgeTitle}</span>
+                      {b.subtitle && <span className="text-[10px] text-[#55695b] leading-tight block mt-0.5">{b.subtitle}</span>}
                     </div>
-                    <span className="text-xs font-bold text-[#082213] block leading-tight">{b.title}</span>
-                    {b.subtitle && <span className="text-[10px] text-[#55695b] leading-tight block mt-0.5">{b.subtitle}</span>}
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
@@ -187,12 +199,12 @@ export default function ProductDetailClient({
                   <span className="text-[10px] text-[#55695b] leading-tight block mt-0.5">Sealed at Mangaluru</span>
                 </div>
                 <div className="bg-white border border-[#e8dfcf] p-3 rounded-2xl shadow-2xs">
-                  <span className="text-xl block mb-1">{isWithoutSugar ? '🚫' : '⚡'}</span>
+                  <span className="text-xl block mb-1">{isWellnessProduct ? '💪' : '⚡'}</span>
                   <span className="text-xs font-bold text-[#082213] block">
-                    {isWithoutSugar ? 'No Added Sugar' : 'Quick Absorption'}
+                    {isWellnessProduct ? 'Rich in Protein' : 'Quick Absorption'}
                   </span>
                   <span className="text-[10px] text-[#55695b] leading-tight block mt-0.5">
-                    {isWithoutSugar ? 'Zero sugar additives' : 'Non-greasy nourishment'}
+                    {isWellnessProduct ? 'Natural protein & vitality' : 'Non-greasy nourishment'}
                   </span>
                 </div>
                 <div className="bg-white border border-[#e8dfcf] p-3 rounded-2xl shadow-2xs">
