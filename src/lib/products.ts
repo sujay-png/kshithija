@@ -104,20 +104,23 @@ function withCorrectQuantity(specs: Record<string, string> | undefined, size: st
 function decodeHtmlEntities(str: string): string {
   if (!str) return '';
   return str
-    .replace(/&#8211;/g, '–')
-    .replace(/&#8212;/g, '—')
     .replace(/&#038;/g, '&')
     .replace(/&amp;/g, '&')
+    .replace(/&#8211;/g, '–')
+    .replace(/&#8212;/g, '—')
+    .replace(/&#8217;|&#8216;|&rsquo;|&lsquo;/g, "'")
+    .replace(/&#8220;|&#8221;|&ldquo;|&rdquo;/g, '"')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
-    .replace(/&nbsp;/g, ' ');
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)));
 }
 
 function stripHtml(html: string): string {
   if (!html) return '';
-  return html.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim();
+  return decodeHtmlEntities(html.replace(/<[^>]*>?/gm, ' ')).replace(/\s+/g, ' ').trim();
 }
 
 function formatPrice(minorStr?: string, symbol: string = '₹', minorUnit: number = 2): string {

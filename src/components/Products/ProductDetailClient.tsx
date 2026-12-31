@@ -55,6 +55,9 @@ export default function ProductDetailClient({
   const [mainImage, setMainImage] = useState(galleryImages[0] || displayImage);
 
   const isWellnessProduct = product.catalogCategory === 'wellness';
+  const isHoneyProduct = product.id.includes('honey') || product.name.toLowerCase().includes('honey');
+  const wellnessBadgeTitle = isHoneyProduct ? 'Pure & Authentic' : 'Rich in Protein';
+  const wellnessBadgeSubtitle = isHoneyProduct ? 'Unheated raw forest harvest' : 'Natural protein & vitality';
   const isProductOnSale = activeVariant
     ? Boolean(activeVariant.originalPrice && activeVariant.originalPrice !== activeVariant.price)
     : Boolean(product.onSale || product.badge === 'Sale!');
@@ -166,7 +169,7 @@ export default function ProductDetailClient({
               <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
                 {product.badgeIcons.map((b, idx) => {
                   const isNoSugarBadge = isWellnessProduct && /no\s*(added\s*)?sugar/i.test(b.title);
-                  const badgeTitle = isNoSugarBadge ? 'Rich in Protein' : b.title;
+                  const badgeTitle = isNoSugarBadge ? wellnessBadgeTitle : b.title;
                   return (
                     <div key={idx} className="bg-white border border-[#e8dfcf] p-3 rounded-2xl shadow-2xs flex flex-col items-center justify-center">
                       <div className="w-10 h-10 mb-1.5 flex items-center justify-center">
@@ -199,12 +202,12 @@ export default function ProductDetailClient({
                   <span className="text-[10px] text-[#55695b] leading-tight block mt-0.5">Sealed at Mangaluru</span>
                 </div>
                 <div className="bg-white border border-[#e8dfcf] p-3 rounded-2xl shadow-2xs">
-                  <span className="text-xl block mb-1">{isWellnessProduct ? '💪' : '⚡'}</span>
+                  <span className="text-xl block mb-1">{isWellnessProduct ? (isHoneyProduct ? '🍯' : '💪') : '⚡'}</span>
                   <span className="text-xs font-bold text-[#082213] block">
-                    {isWellnessProduct ? 'Rich in Protein' : 'Quick Absorption'}
+                    {isWellnessProduct ? wellnessBadgeTitle : 'Quick Absorption'}
                   </span>
                   <span className="text-[10px] text-[#55695b] leading-tight block mt-0.5">
-                    {isWellnessProduct ? 'Natural protein & vitality' : 'Non-greasy nourishment'}
+                    {isWellnessProduct ? wellnessBadgeSubtitle : 'Non-greasy nourishment'}
                   </span>
                 </div>
                 <div className="bg-white border border-[#e8dfcf] p-3 rounded-2xl shadow-2xs">
