@@ -7,7 +7,7 @@ import {
   type CatalogCategory,
   productsHeroData,
 } from '../data/products';
-import { getLocalProductImage, resolveWpImageUrl, rewriteInternalWpLinks } from './media';
+import { getLocalProductImage, LOCAL_PRODUCT_GALLERIES, resolveWpImageUrl, rewriteInternalWpLinks } from './media';
 
 export type { Product, ProductCategory, CatalogCategory };
 export { productsHeroData };
@@ -338,12 +338,17 @@ export function transformWooProduct(woo: any, liveHtml?: string): Product {
   const cleanDesc = stripHtml(rawDescHtml);
 
   // Extract all gallery images from WooCommerce (with local fallback when WordPress uploads are unreachable on kshithija.in)
+  const localGallery = LOCAL_PRODUCT_GALLERIES[slug];
   const localFallback = getLocalProductImage(slug);
   const rawImages: string[] = Array.isArray(woo.images) && woo.images.length > 0
     ? [...new Set(woo.images.map((img: any) => img.src).filter(Boolean))] as string[]
     : [];
   const resolvedImages = [...new Set(rawImages.map((src) => resolveWpImageUrl(src, localFallback)))];
-  const allImages = resolvedImages.length > 0 ? resolvedImages : [localFallback];
+  const allImages = localGallery?.length
+    ? localGallery
+    : resolvedImages.length > 0
+      ? resolvedImages
+      : [localFallback];
   const primaryImage = allImages[0] || localFallback;
 
   // Parse live WooCommerce HTML details
@@ -464,12 +469,17 @@ export function transformWooV3Product(woo: any, liveHtml?: string): Product {
   const cleanDesc = stripHtml(rawDescHtml);
 
   // Image galleries (with local fallback)
+  const localGallery = LOCAL_PRODUCT_GALLERIES[slug];
   const localFallback = getLocalProductImage(slug);
   const rawImages: string[] = Array.isArray(woo.images) && woo.images.length > 0
     ? [...new Set(woo.images.map((img: any) => img.src).filter(Boolean))] as string[]
     : [];
   const resolvedImages = [...new Set(rawImages.map((src) => resolveWpImageUrl(src, localFallback)))];
-  const allImages = resolvedImages.length > 0 ? resolvedImages : [localFallback];
+  const allImages = localGallery?.length
+    ? localGallery
+    : resolvedImages.length > 0
+      ? resolvedImages
+      : [localFallback];
   const primaryImage = allImages[0] || localFallback;
 
   // Live page details (ingredients with photos, specs, why it works)

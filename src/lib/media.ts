@@ -16,12 +16,23 @@ export const HAS_SEPARATE_WP_ORIGIN = Boolean(WP_HOST && WP_HOST !== 'kshithija.
 
 export const LOCAL_PRODUCT_IMAGES: Record<string, string> = {
   'vishaka-aloe-vera-multipurpose-skin-cream-80g': '/beauty-aloe-jar.png',
-  'grow-hair-30-g': '/products/grow-hair-cream.png',
+  'grow-hair-30-g': '/products/grow-hair-30g/1-jars.webp',
   'best-anti-dandruff-hair-cream': '/products/grow-hair-cream.png',
   'chaithanya-2000-plus': '/products/chaithanya-2000.png',
   'chaithanya-2000-plus-without-sugar': '/products/wellness-products.png',
   'kshithija-pure-honey': '/products/raw-honey.png',
   vasel: '/philosophy-turmeric.jpg',
+};
+
+export const LOCAL_PRODUCT_GALLERIES: Record<string, string[]> = {
+  'grow-hair-30-g': [
+    '/products/grow-hair-30g/1-jars.webp',
+    '/products/grow-hair-30g/2-product.webp',
+    '/products/grow-hair-30g/3-balm-display.webp',
+    '/products/grow-hair-30g/4-gel.webp',
+    '/products/grow-hair-30g/5-gallery.webp',
+    '/products/grow-hair-30g/6-gallery.webp',
+  ],
 };
 
 const BLOG_LOCAL_IMAGES = [
