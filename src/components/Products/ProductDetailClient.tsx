@@ -6,9 +6,9 @@ import type { Product } from '@lib/products';
 import { useCart } from '@components/common/CartContext';
 import InteractiveHoverButton from '@components/ui/InteractiveHoverButton';
 
-interface GrowHairVariant {
+interface ProductVariant<T extends string = string> {
   size: string;
-  rawSize: '30g' | '70g';
+  rawSize: T;
   price: string;
   originalPrice?: string;
   name: string;
@@ -24,8 +24,10 @@ interface ProductDetailClientProps {
   relatedProducts: Product[];
   isGrowHair: boolean;
   initialGrowHairSize: '30g' | '70g';
-  variant30: GrowHairVariant;
-  variant70: GrowHairVariant;
+  variant30: ProductVariant<'30g' | '70g'>;
+  variant70: ProductVariant<'30g' | '70g'>;
+  dayCreamVariant30: ProductVariant<'30g' | '80g'>;
+  dayCreamVariant80: ProductVariant<'30g' | '80g'>;
 }
 
 export default function ProductDetailClient({
@@ -35,13 +37,33 @@ export default function ProductDetailClient({
   initialGrowHairSize,
   variant30,
   variant70,
+  dayCreamVariant30,
+  dayCreamVariant80,
 }: ProductDetailClientProps) {
   const { addItem } = useCart();
   const [qty, setQty] = useState(1);
   const [growSize, setGrowSize] = useState<'30g' | '70g'>(initialGrowHairSize);
+  const [dayCreamSize, setDayCreamSize] = useState<'30g' | '80g'>(
+    product.id.includes('30') || product.size.replace(/\s+/g, '').toLowerCase() === '30g' ? '30g' : '80g'
+  );
   const [addedFeedback, setAddedFeedback] = useState(false);
 
-  const activeVariant = isGrowHair ? (growSize === '70g' ? variant70 : variant30) : null;
+  const isDayCream =
+    product.id === 'vishaka-aloe-vera-multipurpose-skin-cream-80g' ||
+    product.id === 'allday-moisturizing-cream' ||
+    product.id.includes('vishaka') ||
+    product.name.toLowerCase().includes('all day smart');
+
+  const activeVariant = isGrowHair
+    ? growSize === '70g'
+      ? variant70
+      : variant30
+    : isDayCream
+      ? dayCreamSize === '30g'
+        ? dayCreamVariant30
+        : dayCreamVariant80
+      : null;
+
   const displayTitle = activeVariant ? activeVariant.name : product.name;
   const displayPrice = activeVariant ? activeVariant.price : product.price;
   const displayOriginalPrice = activeVariant ? activeVariant.originalPrice : product.originalPrice;
@@ -75,9 +97,16 @@ export default function ProductDetailClient({
   };
 
   const handleAddToCart = () => {
+    const sizeLabel = activeVariant ? activeVariant.size : product.size;
+    const normalizedSize = sizeLabel && sizeLabel !== 'Standard' && sizeLabel !== 'Standard Pack' ? sizeLabel.trim() : '';
+    const hasSizeInTitle = normalizedSize
+      ? new RegExp(normalizedSize.replace(/\s+/g, '\\s*'), 'i').test(displayTitle)
+      : true;
+    const cartName = normalizedSize && !hasSizeInTitle ? `${displayTitle} (${normalizedSize})` : displayTitle;
+
     addItem({
       id: displayId,
-      name: displayTitle,
+      name: cartName,
       price: displayPrice,
       image: displayImage,
       quantity: qty,
@@ -288,6 +317,16 @@ export default function ProductDetailClient({
                         </button>
                       ))}
                     </div>
+                  ) : isDayCream ? (
+                    <select
+                      aria-label="Select Pack Size"
+                      value={dayCreamSize}
+                      onChange={(e) => setDayCreamSize(e.target.value as '30g' | '80g')}
+                      className="bg-white border border-[#ded5c5] px-3.5 py-1.5 rounded-lg text-xs font-bold text-[#082213] shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#1c643b] cursor-pointer"
+                    >
+                      <option value="30g">30 g</option>
+                      <option value="80g">80 g</option>
+                    </select>
                   ) : (
                     <span className="inline-block bg-white border border-[#ded5c5] px-3.5 py-1.5 rounded-lg text-xs font-bold text-[#082213] shadow-2xs">
                       {product.size || 'Standard'}
@@ -426,7 +465,9 @@ export default function ProductDetailClient({
                       {Object.entries(product.specifications).map(([key, value]) => (
                         <div key={key} className="p-2 rounded-lg bg-[#faf7f2] border border-[#ded5c5]/60">
                           <span className="font-bold text-[#082213] block mb-0.5">{key}</span>
-                          <span className="text-[#55695b]">{value}</span>
+                          <span className="text-[#55695b]">
+                            {isDayCream && key === 'Quantity' ? (dayCreamSize === '30g' ? '30 g' : '80 g') : value}
+                          </span>
                         </div>
                       ))}
                     </div>
